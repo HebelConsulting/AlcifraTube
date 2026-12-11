@@ -74,7 +74,7 @@ public static class TubeChannel
         new ModuleFieldSeed(Description, "Text"),
     ],
     AdmitsOnlyDeclaredChildren: true,
-    AdmittedChildren: [Video.MaskId, VideoThumbnail.MaskId, TubePlaylist.MaskId])
+    AdmittedChildren: [Video.MaskId, VideoThumbnail.MaskId, VideoSubtitle.MaskId, TubePlaylist.MaskId])
     {
         ReferencesObeyAdmission = true,
     };
@@ -106,6 +106,30 @@ public static class VideoThumbnail
     public static readonly ModuleMaskSeed Mask = new(MaskId, "Video Thumbnail", IsFolderMask: false, IsBookable: false, [])
     {
         AcceptedExtensions = ["jpg", "jpeg", "png", "webp"],
+    };
+}
+
+/// <summary>
+/// A video's subtitle sidecar (#364): the film's captions in one language, filed BESIDE the film (the seed files them
+/// together) and naming it, so the language and the film are the archive's own facts — no naming convention to guess.
+/// They sit in the archive rather than only next to the renderer's output, which is where the YouTube promotion's
+/// captions will be read from later.
+/// </summary>
+public static class VideoSubtitle
+{
+    public static readonly Guid MaskId = Guid.Parse("7B3E0000-0000-4000-8000-000000000005");
+
+    public const string Language = "Language";
+    public const string Video = "Video";
+
+    public static readonly ModuleMaskSeed Mask = new(MaskId, "Video Subtitle", IsFolderMask: false, IsBookable: false,
+    [
+        new ModuleFieldSeed(Language, "Text"),
+        // Accepts only a Video (ABI 2.1, core ADR 1068): a subtitle captions a film, never a folder or another subtitle.
+        new ModuleFieldSeed(Video, "DocumentReference") { AcceptedMasks = [Module.Video.MaskId] },
+    ])
+    {
+        AcceptedExtensions = ["srt", "vtt"],
     };
 }
 
