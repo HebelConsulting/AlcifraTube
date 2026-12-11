@@ -59,11 +59,23 @@ void main() {
     // clip never showed (#21): not whether the switch dialog came up, stood there, or an error dialog took its place.
     // The situation is named every five seconds and in the timeout itself.
     var waited = 0;
+    var lastConnectTap = 0;
     await waitFor(tester, find.text(clip), 'the platform home with the seeded clip', timeout: network,
         diagnose: () => situation(tester), meanwhile: () async {
       await tapIfPresent(tester, confirm);
       await tapIfPresent(tester, closeLogin);
-      if (++waited % 10 == 0) {
+      waited++;
+      // A Connect press that never landed otherwise reads as a 90 s stall (#30): while the add screen is up with NO
+      // dialog and the field holds the host, press Connect again every ~10 s. The screen ignores the press while it
+      // is loading, and a press that DID land shows a dialog, which stops this.
+      if (find.byType(AddPlatformScreen).evaluate().isNotEmpty &&
+          find.byType(PlatformDialog).evaluate().isEmpty &&
+          find.byType(AlertDialog).evaluate().isEmpty &&
+          waited - lastConnectTap >= 20) {
+        lastConnectTap = waited;
+        await tapIfPresent(tester, find.text(l10n.connect));
+      }
+      if (waited % 10 == 0) {
         debugPrint('walk: still waiting for the clip after ${waited * step.inMilliseconds ~/ 1000} s; ${situation(tester)}');
       }
     });
@@ -201,6 +213,20 @@ String situation(WidgetTester tester) {
   final parts = <String>[];
   if (find.byType(PlatformDialog).evaluate().isNotEmpty) {
     parts.add('the platform-switch dialog is up');
+  }
+
+  // The ADD SCREEN's own texts (#30): its inline error message is not a dialog, so a refusal there used to read as
+  // "the field holds "tube.test"" and nothing else. Everything the screen shows — label, hint, error — is named.
+  if (find.byType(AddPlatformScreen).evaluate().isNotEmpty) {
+    final texts = find
+        .descendant(of: find.byType(AddPlatformScreen), matching: find.byType(Text))
+        .evaluate()
+        .map((text) => (text.widget as Text).data)
+        .whereType<String>()
+        .map((text) => text.trim())
+        .where((text) => text.isNotEmpty)
+        .join(' / ');
+    parts.add('the add screen says: $texts');
   }
 
   for (final element in find.byType(Dialog).evaluate()) {
