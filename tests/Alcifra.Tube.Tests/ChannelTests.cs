@@ -204,7 +204,7 @@ public class ChannelTests
         Assert.True(TubeChannel.Mask.IsFolderMask);
         Assert.True(TubeChannel.Mask.AdmitsOnlyDeclaredChildren);
         Assert.True(TubeChannel.Mask.ReferencesObeyAdmission);
-        Assert.Equal([Video.MaskId, VideoThumbnail.MaskId, TubePlaylist.MaskId], TubeChannel.Mask.AdmittedChildren!);
+        Assert.Equal([Video.MaskId, VideoThumbnail.MaskId, VideoSubtitle.MaskId, TubePlaylist.MaskId], TubeChannel.Mask.AdmittedChildren!);
         Assert.True(TubePlaylist.Mask.IsFolderMask);
         Assert.True(TubePlaylist.Mask.AdmitsOnlyDeclaredChildren);
         Assert.True(TubePlaylist.Mask.ReferencesObeyAdmission);
@@ -215,5 +215,11 @@ public class ChannelTests
         Assert.Equal(["mp4", "m4v", "webm", "mov", "mkv", "ogv"], Video.Mask.AcceptedExtensions!);
         Assert.Equal(["jpg", "jpeg", "png", "webp"], VideoThumbnail.Mask.AcceptedExtensions!);
         Assert.Contains(Video.Mask.Fields, f => f.Name == Video.Thumbnail && f.DataType == "DocumentReference");
+
+        // The captions (#364): filed beside the film, serving only caption files, and naming the film they caption.
+        Assert.Equal(["srt", "vtt"], VideoSubtitle.Mask.AcceptedExtensions!);
+        Assert.Contains(VideoSubtitle.Mask.Fields, f => f.Name == VideoSubtitle.Language && f.DataType == "Text");
+        Assert.Contains(VideoSubtitle.Mask.Fields,
+            f => f.Name == VideoSubtitle.Video && f.DataType == "DocumentReference" && f.AcceptedMasks!.SequenceEqual([Video.MaskId]));
     }
 }
