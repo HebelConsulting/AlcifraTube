@@ -3,7 +3,7 @@ using Alcifra.ModuleAbi;
 
 namespace Alcifra.Tube.Module;
 
-/// <summary>The video module (ADR 0001): free, one mask, three settings, served to anyone on the tenant's video host.</summary>
+/// <summary>The video module (ADR 0001): free, one mask, four settings, served to anyone on the tenant's video host.</summary>
 public sealed class TubeModule : IIndustryModule
 {
     public const string Id = "tube";
@@ -26,6 +26,8 @@ public sealed class TubeModule : IIndustryModule
             Description: "The host name PeerTube clients use for this tenant's videos, e.g. video.example.com, proxied to the core's peertube prefix. Empty serves nothing."),
         new(TubeSettings.NameKey, "Instance name", Description: "What clients show as the instance's name; the tenant's name when empty."),
         new(TubeSettings.DescriptionKey, "Instance description", Description: "A sentence clients show about the instance."),
+        new(TubeSettings.NoIndexChannelsKey, "Channels excluded from search engines",
+            Description: "Comma-separated channel names whose channel, playlist and video pages answer with X-Robots-Tag: noindex. Empty indexes every channel."),
     ];
 
     /// <summary>The PeerTube API and the file door, for anyone on the host the tenant named (ABI 1.28, core ADR 1038).</summary>
@@ -53,4 +55,5 @@ public static class TubeSettings
     public const string HostKey = "tube.host";
     public const string NameKey = "tube.name";
     public const string DescriptionKey = "tube.description";
+    public const string NoIndexChannelsKey = "tube.noindex.channels";
 }

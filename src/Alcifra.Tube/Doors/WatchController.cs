@@ -25,7 +25,8 @@ public sealed class WatchController(VideoCatalogue catalogue, VideoDirectory dir
 
         var account = await directory.AccountAsync(Host, ct);
         var channel = await directory.ChannelAsync(video, ct);
-        return Page(await WatchPage.Watch(video, channel, account, Host, await directory.FileExtensionAsync(videoId, ct)), WatchPage.WatchPolicy);
+        return Page(await WatchPage.Watch(video, channel, account, Host, await directory.FileExtensionAsync(videoId, ct)), WatchPage.WatchPolicy,
+            await directory.NoIndexAsync(channel, ct));
     }
 
     [HttpHead("videos/watch/{videoId:guid}")]
@@ -48,7 +49,9 @@ public sealed class WatchController(VideoCatalogue catalogue, VideoDirectory dir
         }
 
         var account = await directory.AccountAsync(Host, ct);
-        return Page(await WatchPage.Embed(video, account, Host, await directory.FileExtensionAsync(videoId, ct)), WatchPage.EmbedPolicy);
+        var channel = await directory.ChannelAsync(video, ct);
+        return Page(await WatchPage.Embed(video, account, Host, await directory.FileExtensionAsync(videoId, ct)), WatchPage.EmbedPolicy,
+            await directory.NoIndexAsync(channel, ct));
     }
 
     [HttpHead("videos/embed/{videoId:guid}")]
@@ -56,11 +59,16 @@ public sealed class WatchController(VideoCatalogue catalogue, VideoDirectory dir
 
     private string Host => Request.Host.Host;
 
-    private ContentResult Page(string html, string policy)
+    private ContentResult Page(string html, string policy, bool noIndex = false)
     {
         Response.Headers.ContentSecurityPolicy = policy;
         Response.Headers.CacheControl = "no-store";
         Response.Headers.XContentTypeOptions = "nosniff";
+        if (noIndex)
+        {
+            Response.Headers["X-Robots-Tag"] = "noindex";
+        }
+
         return Content(html, "text/html; charset=utf-8");
     }
 }
