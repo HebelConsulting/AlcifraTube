@@ -31,6 +31,18 @@ public sealed class VideoDirectory(IModuleArchiveFacade archive, IModuleCallerCo
     public static Channel ChannelOf(ModuleDocument channel) =>
         new(channel.Id, channel.Name, Described(channel.Fields.GetValueOrDefault(TubeChannel.Description)));
 
+    /// <summary>
+    /// Whether the channel's pages must ask search engines to leave them out: the names in
+    /// <see cref="TubeSettings.NoIndexChannelsKey"/>, comma-separated, trimmed and matched case-insensitively.
+    /// </summary>
+    public async Task<bool> NoIndexAsync(Channel channel, CancellationToken ct)
+    {
+        var names = await archive.GetSettingAsync(TubeSettings.NoIndexChannelsKey, ct);
+        return !string.IsNullOrWhiteSpace(names)
+            && names.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Any(name => string.Equals(name, channel.Name, StringComparison.OrdinalIgnoreCase));
+    }
+
     private static string? Described(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <summary>
