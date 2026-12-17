@@ -48,6 +48,8 @@ in a mobile app.]
 
 #shot("screenshots/tube-front.png", [The video host's front page: the latest videos, newest first.])
 
+#shot("screenshots/tube-channel.png", [A channel's page: its published videos, newest first.])
+
 #shot("screenshots/tube-watch.png", [A video's page, around the browser's own player.])
 
 The proxy in front of the video host has to pass `/`, `/c/` and `/faq` to the module as well, and each thumbnail counts
