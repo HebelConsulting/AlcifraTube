@@ -50,6 +50,8 @@ in a mobile app.]
 
 #shot("screenshots/tube-front.png", [The video host's front page: the latest videos, newest first.])
 
+#shot("screenshots/tube-channel.png", [A channel's page: its published videos, newest first.])
+
 #shot("screenshots/tube-watch.png", [A video's page, around the browser's own player.])
 
 The proxy in front of the video host has to pass `/`, `/c/` and `/faq` to the module as well, and each thumbnail counts
@@ -94,7 +96,7 @@ What the other site should know:
 
 = The Tube tab
 
-#feature(id: "tab", title: "The Tube tab in every client")[Where the module is active, the clients gain a *Tube* tab or tile. It lists the channels you can see, each with a checkbox
+#feature(id: "tab", title: "The Tube tab in every client", figure: "desktop-tube")[Where the module is active, the clients gain a *Tube* tab or tile. It lists the channels you can see, each with a checkbox
 and a lock if you can't add to it, and a filter over the videos. Your own rights decide what shows: published videos, and
 any video you may edit, marked as a draft.]
 
@@ -102,6 +104,8 @@ Where your rights allow, you can publish or unpublish a video, edit its details,
 from a channel that only references it, which never deletes the video. Channels are created, renamed and deleted in the
 Repositories tree. The web and the phone play in the tab; the desktop opens the watch page in the browser, so a draft has
 nothing to open there. A tenant that encrypts at rest sees the tab empty, with a line saying why.
+
+#shot("screenshots/desktop-tube.png", [The Tube tab in the desktop client: channels on the left, their videos, and the selected video's details.])
 
 = Limits
 
