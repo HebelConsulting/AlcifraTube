@@ -28,6 +28,8 @@ per channel it is in; opening one names the channel it sits in, else the one tha
 
 + Under *Modules ▸ Tube*, enter the *Video host* (e.g. `video.example.com`) your proxy sends to the installation's
   `peertube` prefix, and the instance's name and description clients show.
++ To keep a channel and its videos out of search results, enter its name under *Channels excluded from search engines*
+  (several names separated by commas). Its channel, playlist and video pages then answer `X-Robots-Tag: noindex`.
 + Create a folder with the *Tube Channel* mask. It holds videos and their thumbnails, and references to them. Its
   *Description* is shown by clients.
 + File a video in the channel or anywhere else, with the *Video* mask: `.mp4`, `.m4v`, `.webm`, `.mov`, `.mkv` or `.ogv`.

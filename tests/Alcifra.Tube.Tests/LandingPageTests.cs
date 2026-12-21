@@ -29,12 +29,18 @@ public class LandingPageTests
             [Video.Thumbnail] = thumbnail ?? string.Empty,
         });
 
-    private static StubArchive Archive(params ModuleDocument[] videos) => new(
+    private static StubArchive Archive(params ModuleDocument[] videos) => ArchiveExcept(null, videos);
+
+    private static StubArchive ArchiveExcept(string? noIndexChannels, params ModuleDocument[] videos) => new(
     [
         new(Talks, null, "Talks & <b>news</b>", TubeChannel.MaskId, new Dictionary<string, string> { [TubeChannel.Description] = "Our talks" }),
         new(News, null, "News", TubeChannel.MaskId, new Dictionary<string, string>()),
         .. videos,
-    ], new Dictionary<string, string> { [TubeSettings.NameKey] = "Kristall Tube" });
+    ], new Dictionary<string, string>
+    {
+        [TubeSettings.NameKey] = "Kristall Tube",
+        [TubeSettings.NoIndexChannelsKey] = noIndexChannels ?? string.Empty,
+    });
 
     private static LandingController Host(StubArchive archive)
     {
@@ -102,6 +108,29 @@ public class LandingPageTests
         Assert.DoesNotContain("In news", html, StringComparison.Ordinal);
         Assert.IsType<NotFoundResult>(await landing.Channel($"f-{Guid.NewGuid():N}", 1, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await landing.Channel("Talks", 1, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_noindex_channel_asks_search_engines_to_leave_its_channel_and_playlist_pages_alone()
+    {
+        var playlist = Guid.Parse("77777777-8888-4999-8aaa-000000000004");
+        var archive = ArchiveExcept("other, TALKS & <b>NEWS</b> ",
+            Clip(Older, Talks, "In talks", "true", "2026-09-01T09:00:00Z"),
+            new ModuleDocument(playlist, Talks, "Best of", TubePlaylist.MaskId, new Dictionary<string, string>()));
+        archive.References.Add((playlist, Older, DateTimeOffset.UnixEpoch));
+
+        var channel = Host(archive);
+        Assert.IsType<ContentResult>(await channel.Channel("Talks & <b>news</b>", 1, CancellationToken.None));
+        Assert.Equal("noindex", channel.Response.Headers["X-Robots-Tag"].ToString());
+
+        // The playlist page's heading carries the playlist's name, so the setting must match the REAL channel.
+        var playlistPage = Host(archive);
+        Assert.IsType<ContentResult>(await playlistPage.Playlist("Talks & <b>news</b>", "Best of", CancellationToken.None));
+        Assert.Equal("noindex", playlistPage.Response.Headers["X-Robots-Tag"].ToString());
+
+        var ordinary = Host(archive);
+        Assert.IsType<ContentResult>(await ordinary.Channel("News", 1, CancellationToken.None));
+        Assert.Equal(string.Empty, ordinary.Response.Headers["X-Robots-Tag"].ToString());
     }
 
     [Fact]

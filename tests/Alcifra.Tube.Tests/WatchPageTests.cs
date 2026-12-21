@@ -18,7 +18,7 @@ public class WatchPageTests
     private static readonly Guid Thumb = Guid.Parse("cccccccc-dddd-4eee-8fff-000000000002");
     private static readonly Guid Draft = Guid.Parse("cccccccc-dddd-4eee-8fff-000000000003");
 
-    private static (WatchController Controller, DefaultHttpContext Http) Host()
+    private static (WatchController Controller, DefaultHttpContext Http) Host(string? noIndexChannels = null)
     {
         IReadOnlyList<ModuleDocument> documents =
         [
@@ -30,7 +30,11 @@ public class WatchPageTests
             }),
             new(Draft, Folder, "Draft.mp4", Video.MaskId, new Dictionary<string, string> { [Video.Published] = "no" }),
         ];
-        var archive = new StubArchive(documents, new Dictionary<string, string> { [TubeSettings.NameKey] = "Kristall Tube" });
+        var archive = new StubArchive(documents, new Dictionary<string, string>
+        {
+            [TubeSettings.NameKey] = "Kristall Tube",
+            [TubeSettings.NoIndexChannelsKey] = noIndexChannels ?? string.Empty,
+        });
         var caller = new StubCaller(Tenant);
         var catalogue = new VideoCatalogue(archive, caller, new EncryptionWarnings(), NullLogger<VideoCatalogue>.Instance);
         var http = new DefaultHttpContext();
@@ -58,6 +62,22 @@ public class WatchPageTests
         Assert.Contains($"""<meta property="og:url" content="https://video.example.test/videos/watch/{Clip:D}" />""", html, StringComparison.Ordinal);
         Assert.Equal(WatchPage.WatchPolicy, http.Response.Headers.ContentSecurityPolicy.ToString());
         Assert.Equal("no-store", http.Response.Headers.CacheControl.ToString());
+    }
+
+    [Fact]
+    public async Task A_video_in_a_noindex_channel_asks_search_engines_to_leave_its_watch_and_embed_pages_alone()
+    {
+        var (watch, watchHttp) = Host("  other, talks & <b>NEWS</b> ");
+        Assert.IsType<ContentResult>(await watch.Watch(Clip, CancellationToken.None));
+        Assert.Equal("noindex", watchHttp.Response.Headers["X-Robots-Tag"].ToString());
+
+        var (embed, embedHttp) = Host("Talks & <b>news</b>");
+        Assert.IsType<ContentResult>(await embed.Embed(Clip, CancellationToken.None));
+        Assert.Equal("noindex", embedHttp.Response.Headers["X-Robots-Tag"].ToString());
+
+        var (ordinary, ordinaryHttp) = Host();
+        Assert.IsType<ContentResult>(await ordinary.Watch(Clip, CancellationToken.None));
+        Assert.Equal(string.Empty, ordinaryHttp.Response.Headers["X-Robots-Tag"].ToString());
     }
 
     [Fact]
