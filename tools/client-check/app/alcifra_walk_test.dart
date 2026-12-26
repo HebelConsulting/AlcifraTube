@@ -9,7 +9,9 @@
 // here polls in real time: the binding runs live, the network is real, and nothing settles on its own while a list
 // shimmers. A wait that runs out names where the walk stood and what the screen said, so a red run reads without a
 // screenshot.
-import 'package:flutter/material.dart';
+// The app's widgets come from the material_ui package since release v3.0.2; importing Flutter's own material.dart
+// here would make find.byType(TextFormField) (and every other widget type) match none of the app's widgets.
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
