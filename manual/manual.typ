@@ -28,6 +28,8 @@ per channel it is in; opening one names the channel it sits in, else the one tha
 
 + Under *Modules ▸ Tube*, enter the *Video host* (e.g. `video.example.com`) your proxy sends to the installation's
   `peertube` prefix, and the instance's name and description clients show.
++ To keep a channel and its videos out of search results, enter its name under *Channels excluded from search engines*
+  (several names separated by commas). Its channel, playlist and video pages then answer `X-Robots-Tag: noindex`.
 + Create a folder with the *Tube Channel* mask. It holds videos and their thumbnails, and references to them. Its
   *Description* is shown by clients.
 + File a video in the channel or anywhere else, with the *Video* mask: `.mp4`, `.m4v`, `.webm`, `.mov`, `.mkv` or `.ogv`.
@@ -47,6 +49,8 @@ latest videos the same way. A video in two channels appears once for each. The f
 in a mobile app.]
 
 #shot("screenshots/tube-front.png", [The video host's front page: the latest videos, newest first.])
+
+#shot("screenshots/tube-channel.png", [A channel's page: its published videos, newest first.])
 
 #shot("screenshots/tube-watch.png", [A video's page, around the browser's own player.])
 
@@ -92,7 +96,7 @@ What the other site should know:
 
 = The Tube tab
 
-#feature(id: "tab", title: "The Tube tab in every client")[Where the module is active, the clients gain a *Tube* tab or tile. It lists the channels you can see, each with a checkbox
+#feature(id: "tab", title: "The Tube tab in every client", figure: "desktop-tube")[Where the module is active, the clients gain a *Tube* tab or tile. It lists the channels you can see, each with a checkbox
 and a lock if you can't add to it, and a filter over the videos. Your own rights decide what shows: published videos, and
 any video you may edit, marked as a draft.]
 
@@ -100,6 +104,8 @@ Where your rights allow, you can publish or unpublish a video, edit its details,
 from a channel that only references it, which never deletes the video. Channels are created, renamed and deleted in the
 Repositories tree. The web and the phone play in the tab; the desktop opens the watch page in the browser, so a draft has
 nothing to open there. A tenant that encrypts at rest sees the tab empty, with a line saying why.
+
+#shot("screenshots/desktop-tube.png", [The Tube tab in the desktop client: channels on the left, their videos, and the selected video's details.])
 
 = Limits
 
