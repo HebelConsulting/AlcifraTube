@@ -14,4 +14,24 @@ public class VideoSeedTests
         Assert.Equal("DocumentReference", thumbnail.DataType);
         Assert.Equal([VideoThumbnail.MaskId], thumbnail.AcceptedMasks);
     }
+
+    // The core seeds ONLY the masks a module declares (core ModuleMaskSeeder / ModuleMaskBackfill): a mask a channel
+    // admits or a reference field accepts, but the module never declares, is seeded in no tenant and the filing is
+    // refused with "No mask named 'Video Subtitle' is visible to this caller" — the captions of every film were
+    // skipped that way (#364).
+    [Fact]
+    public void The_module_declares_every_mask_it_admits_or_accepts()
+    {
+        var module = new TubeModule();
+        var declared = module.Masks.Select(m => m.MaskId).ToHashSet();
+
+        Assert.Contains(VideoSubtitle.Mask, module.Masks);
+
+        var referenced = module.Masks
+            .SelectMany(m => (m.AdmittedChildren ?? [])
+                .Concat(m.AllowedParents ?? [])
+                .Concat(m.Fields.SelectMany(f => f.AcceptedMasks ?? [])))
+            .ToHashSet();
+        Assert.All(referenced, id => Assert.Contains(id, declared));
+    }
 }
